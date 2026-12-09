@@ -575,10 +575,11 @@ function btx_render_fulfillment_dashboard_script() {
 
         // ── Key helpers ──────────────────────────────────────────
         const PACK_SLOTS = {
-            two_pack : ['overhead_url', 'wide_url'],
-            six_pack : ['overhead_url', 'wide_url', 'north_url', 'south_url', 'east_url', 'west_url'],
+            two_pack   : ['overhead_url', 'wide_url', 'wider_url'],
+            three_pack : ['overhead_url', 'wide_url', 'wider_url'],
+            six_pack   : ['overhead_url', 'wide_url', 'north_url', 'south_url', 'east_url', 'west_url'],
         };
-        const IMAGE_KEY_ORDER = ['overhead_url', 'wide_url', 'north_url', 'south_url', 'east_url', 'west_url'];
+        const IMAGE_KEY_ORDER = ['overhead_url', 'wide_url', 'wider_url', 'north_url', 'south_url', 'east_url', 'west_url'];
 
         function isImageKey(key) {
             return key.endsWith('_url') && key !== 'kml_url' && key !== 'map_url';
@@ -588,6 +589,7 @@ function btx_render_fulfillment_dashboard_script() {
             const MAP = {
                 overhead_url : 'Close-Up Overhead',
                 wide_url     : 'Wide-Angle Overhead',
+                wider_url    : 'Wide Context Overhead',
                 north_url    : 'North View',
                 south_url    : 'South View',
                 east_url     : 'East View',
