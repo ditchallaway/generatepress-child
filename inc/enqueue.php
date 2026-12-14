@@ -10,9 +10,26 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
+ * Standalone landing page template filenames.
+ *
+ * @return string[]
+ */
+function brokertricks_landing_page_templates() {
+    return array(
+        'template-lp-parcel-lines.php',
+        'template-lp-parcel-lines-alt.php',
+        'template-lp-order.php',
+    );
+}
+
+/**
  * Enqueue child theme styles with automatic filemtime cache-busting
  */
 function brokertricks_enqueue_assets() {
+    if ( is_page_template( brokertricks_landing_page_templates() ) ) {
+        return;
+    }
+
     $theme_dir = get_stylesheet_directory();
     $theme_uri = get_stylesheet_directory_uri();
 
@@ -92,3 +109,106 @@ function brokertricks_enqueue_assets() {
     }
 }
 add_action( 'wp_enqueue_scripts', 'brokertricks_enqueue_assets' );
+
+/**
+ * Enqueue standalone assets for landing page templates and dequeue conflicting theme/block styles.
+ */
+function brokertricks_enqueue_landing_page_assets() {
+    if ( ! is_page_template( brokertricks_landing_page_templates() ) ) {
+        return;
+    }
+
+    $styles_to_remove = array(
+        'generate-style',
+        'generate-child',
+        'generate-mobile-style',
+        'generate-style-grid',
+        'generate-font-icons',
+        'generate-fonts',
+        'generate-navigation-branding',
+        'wp-block-library',
+        'wp-block-library-theme',
+        'global-styles',
+        'classic-theme-styles',
+    );
+
+    foreach ( $styles_to_remove as $handle ) {
+        wp_dequeue_style( $handle );
+        wp_deregister_style( $handle );
+    }
+
+    $theme_dir  = get_stylesheet_directory();
+    $theme_uri  = get_stylesheet_directory_uri();
+    $asset_base = trailingslashit( $theme_uri . '/assets/lp' );
+
+    if ( is_page_template( 'template-lp-parcel-lines.php' ) ) {
+        wp_enqueue_style(
+            'bt-lp-fonts',
+            'https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,300..900&family=JetBrains+Mono:wght@400;500;700&display=swap',
+            array(),
+            null
+        );
+
+        if ( file_exists( $theme_dir . '/css/lp-parcel-lines.css' ) ) {
+            wp_enqueue_style(
+                'bt-lp-parcel-lines',
+                $theme_uri . '/css/lp-parcel-lines.css',
+                array( 'bt-lp-fonts' ),
+                filemtime( $theme_dir . '/css/lp-parcel-lines.css' )
+            );
+        }
+
+        if ( file_exists( $theme_dir . '/js/lp-parcel-lines.js' ) ) {
+            wp_enqueue_script(
+                'bt-lp-parcel-lines',
+                $theme_uri . '/js/lp-parcel-lines.js',
+                array(),
+                filemtime( $theme_dir . '/js/lp-parcel-lines.js' ),
+                true
+            );
+            wp_localize_script(
+                'bt-lp-parcel-lines',
+                'BT_LP_CONFIG',
+                array(
+                    'assetBase' => $asset_base,
+                )
+            );
+        }
+    } elseif ( is_page_template( 'template-lp-parcel-lines-alt.php' ) ) {
+        if ( file_exists( $theme_dir . '/css/lp-parcel-lines-alt.css' ) ) {
+            wp_enqueue_style(
+                'bt-lp-parcel-lines-alt',
+                $theme_uri . '/css/lp-parcel-lines-alt.css',
+                array(),
+                filemtime( $theme_dir . '/css/lp-parcel-lines-alt.css' )
+            );
+        }
+
+        if ( file_exists( $theme_dir . '/js/lp-parcel-lines-alt.js' ) ) {
+            wp_enqueue_script(
+                'bt-lp-parcel-lines-alt',
+                $theme_uri . '/js/lp-parcel-lines-alt.js',
+                array(),
+                filemtime( $theme_dir . '/js/lp-parcel-lines-alt.js' ),
+                true
+            );
+            wp_localize_script(
+                'bt-lp-parcel-lines-alt',
+                'BT_LP_ALT_CONFIG',
+                array(
+                    'assetBase' => $asset_base,
+                )
+            );
+        }
+    } elseif ( is_page_template( 'template-lp-order.php' ) ) {
+        if ( file_exists( $theme_dir . '/css/lp-order.css' ) ) {
+            wp_enqueue_style(
+                'bt-lp-order',
+                $theme_uri . '/css/lp-order.css',
+                array(),
+                filemtime( $theme_dir . '/css/lp-order.css' )
+            );
+        }
+    }
+}
+add_action( 'wp_enqueue_scripts', 'brokertricks_enqueue_landing_page_assets', 100 );

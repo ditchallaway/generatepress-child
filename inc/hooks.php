@@ -102,3 +102,35 @@ add_action( 'wp_footer', function () {
     echo 'window.pathId = ' . (int) get_current_user_id() . ';';
     echo '</script>';
 }, 10 );
+
+/**
+ * 5. Resolve the permalink of a published page assigned a given template.
+ *
+ * @param string $template_file Template filename relative to child theme root.
+ * @param string $fallback_path Fallback path relative to site home URL.
+ * @return string
+ */
+function brokertricks_get_template_page_url( $template_file, $fallback_path = '/' ) {
+    static $cache = array();
+
+    if ( isset( $cache[ $template_file ] ) ) {
+        return $cache[ $template_file ];
+    }
+
+    $pages = get_pages(
+        array(
+            'meta_key'    => '_wp_page_template',
+            'meta_value'  => $template_file,
+            'number'      => 1,
+            'post_status' => 'publish',
+        )
+    );
+
+    if ( ! empty( $pages ) ) {
+        $cache[ $template_file ] = get_permalink( $pages[0]->ID );
+    } else {
+        $cache[ $template_file ] = home_url( $fallback_path );
+    }
+
+    return $cache[ $template_file ];
+}
