@@ -10,15 +10,31 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
+ * ReadyPlat page template filenames.
+ *
+ * @return string[]
+ */
+function brokertricks_readyplat_templates() {
+    return array(
+        'readyplat-home.php',
+        'basic-bundle.php',
+        'full-bundle.php',
+    );
+}
+
+/**
  * Standalone landing page template filenames.
  *
  * @return string[]
  */
 function brokertricks_landing_page_templates() {
-    return array(
-        'template-lp-parcel-lines.php',
-        'template-lp-parcel-lines-alt.php',
-        'template-lp-order.php',
+    return array_merge(
+        array(
+            'template-lp-parcel-lines.php',
+            'template-lp-parcel-lines-alt.php',
+            'template-lp-order.php',
+        ),
+        brokertricks_readyplat_templates()
     );
 }
 
@@ -141,7 +157,40 @@ function brokertricks_enqueue_landing_page_assets() {
     $theme_uri  = get_stylesheet_directory_uri();
     $asset_base = trailingslashit( $theme_uri . '/assets/lp' );
 
-    if ( is_page_template( 'template-lp-parcel-lines.php' ) ) {
+    if ( is_page_template( brokertricks_readyplat_templates() ) ) {
+        wp_enqueue_style(
+            'bt-readyplat-fonts',
+            'https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap',
+            array(),
+            null
+        );
+
+        if ( file_exists( $theme_dir . '/css/readyplat.css' ) ) {
+            wp_enqueue_style(
+                'bt-readyplat',
+                $theme_uri . '/css/readyplat.css',
+                array( 'bt-readyplat-fonts' ),
+                filemtime( $theme_dir . '/css/readyplat.css' )
+            );
+        }
+
+        if ( file_exists( $theme_dir . '/js/readyplat.js' ) ) {
+            wp_enqueue_script(
+                'bt-readyplat',
+                $theme_uri . '/js/readyplat.js',
+                array(),
+                filemtime( $theme_dir . '/js/readyplat.js' ),
+                true
+            );
+            wp_localize_script(
+                'bt-readyplat',
+                'READYPLAT_CONFIG',
+                array(
+                    'assetBase' => trailingslashit( $theme_uri . '/assets/readyplat' ),
+                )
+            );
+        }
+    } elseif ( is_page_template( 'template-lp-parcel-lines.php' ) ) {
         wp_enqueue_style(
             'bt-lp-fonts',
             'https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,300..900&family=JetBrains+Mono:wght@400;500;700&display=swap',

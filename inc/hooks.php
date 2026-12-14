@@ -119,10 +119,11 @@ function brokertricks_get_template_page_url( $template_file, $fallback_path = '/
 
     $pages = get_pages(
         array(
-            'meta_key'    => '_wp_page_template',
-            'meta_value'  => $template_file,
-            'number'      => 1,
-            'post_status' => 'publish',
+            'meta_key'     => '_wp_page_template',
+            'meta_value'   => $template_file,
+            'number'       => 1,
+            'post_status'  => 'publish',
+            'hierarchical' => 0,
         )
     );
 
@@ -134,3 +135,25 @@ function brokertricks_get_template_page_url( $template_file, $fallback_path = '/
 
     return $cache[ $template_file ];
 }
+
+/**
+ * 6. Default document titles for ReadyPlat standalone templates.
+ * Runs at priority 5 so SEO plugins (typically priority 15+) can override.
+ */
+add_filter( 'pre_get_document_title', function ( $title ) {
+    if ( ! empty( $title ) ) {
+        return $title;
+    }
+
+    if ( is_page_template( 'readyplat-home.php' ) ) {
+        return 'Parcel Line Images. No Drone Required. | ReadyPlat';
+    }
+    if ( is_page_template( 'basic-bundle.php' ) ) {
+        return 'Boundary Line Overview (3 Overhead Images) — $49 | ReadyPlat';
+    }
+    if ( is_page_template( 'full-bundle.php' ) ) {
+        return 'Boundary Line Listing Pack (Full 360° Coverage) — $99 | ReadyPlat';
+    }
+
+    return $title;
+}, 5 );
