@@ -78,9 +78,9 @@ $overview_checkout_url = 'https://brokertricks.com/map/?cf6ro4a2lm=c88d107b-bce8
         <div class="hero__copy">
           <a href="<?php echo esc_url( $home_page_url . '#packages' ); ?>" class="breadcrumb">← All packages</a>
 
-          <div class="hero__pill">
-            <span class="hero__pill-dot"></span>
-            <span>Boundary Line Overview · 3 Overhead Images · $49 One-Time</span>
+          <div class="hero__pill hero__pill--audience">
+            <img src="<?php echo esc_url( $asset_base . 'avatars/audience-avatars.png' ); ?>" alt="" width="149" height="65" class="hero__avatars-img" aria-hidden="true">
+            <span>For Agents &amp; Listing Coordinators</span>
           </div>
 
           <h1 class="hero__title">

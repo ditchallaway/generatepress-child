@@ -663,11 +663,12 @@ button { font-family: inherit; cursor: pointer; }
 
 /* ---------- Product pages (overview & listing-pack) ---------- */
 .breadcrumb {
-  display: inline-flex; align-items: center; gap: 0.4rem;
+  display: flex; width: fit-content; align-items: center; gap: 0.4rem;
   font-family: var(--font-mono); font-size: 0.78rem; font-weight: 600;
   color: var(--ink-600); margin-bottom: 1.25rem;
 }
 .breadcrumb:hover { color: var(--ink-950); }
+.product-hero--centered .breadcrumb { margin-inline: auto; }
 
 .product-hero {
   position: relative; padding: 3rem 0 4rem;
