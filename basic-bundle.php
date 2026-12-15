@@ -3,7 +3,7 @@
  * Template Name: Basic Bundle
  * Template Post Type: page
  *
- * Boundary Line Overview ($49 · 3 Overhead Images) product page.
+ * Partial Listing Image Pack ($49 · 3 Overhead Views) product page.
  *
  * @package GeneratePressChild
  */
@@ -56,15 +56,15 @@ $overview_checkout_url = 'https://brokertricks.com/map/?cf6ro4a2lm=c88d107b-bce8
       </a>
 
       <nav class="topbar__nav" aria-label="Page sections">
-        <a href="<?php echo esc_url( $basic_bundle_url ); ?>" class="is-current" aria-current="page">Overview ($49)</a>
-        <a href="<?php echo esc_url( $full_bundle_url ); ?>">Listing Pack ($99)</a>
+        <a href="<?php echo esc_url( $basic_bundle_url ); ?>" class="is-current" aria-current="page">Partial Listing ($49)</a>
+        <a href="<?php echo esc_url( $full_bundle_url ); ?>">Full Listing ($99)</a>
         <a href="#zoom-levels">3 Zoom Levels</a>
         <a href="#overview-faq">FAQ</a>
       </nav>
 
       <div class="topbar__cta">
         <a href="<?php echo esc_url( $overview_checkout_url ); ?>"
-          class="btn btn--gold btn--sm">Order<span class="hide-sm"> Overview ($49)</span> <span aria-hidden="true">→</span></a>
+          class="btn btn--gold btn--sm">Order<span class="hide-sm"> Partial Listing ($49)</span> <span aria-hidden="true">→</span></a>
       </div>
     </div>
   </header>
@@ -76,7 +76,7 @@ $overview_checkout_url = 'https://brokertricks.com/map/?cf6ro4a2lm=c88d107b-bce8
     <section class="product-hero">
       <div class="container product-hero__grid">
         <div class="hero__copy">
-          <a href="<?php echo esc_url( $home_page_url . '#packages' ); ?>" class="breadcrumb">← All packages</a>
+          <a href="<?php echo esc_url( $home_page_url . '#packages' ); ?>" class="breadcrumb">← All image packs</a>
 
           <div class="hero__pill hero__pill--audience">
             <img src="<?php echo esc_url( $asset_base . 'avatars/audience-avatars.png' ); ?>" alt="" width="149" height="65" class="hero__avatars-img" aria-hidden="true">
@@ -95,11 +95,11 @@ $overview_checkout_url = 'https://brokertricks.com/map/?cf6ro4a2lm=c88d107b-bce8
           <div class="hero__actions">
             <a href="<?php echo esc_url( $overview_checkout_url ); ?>"
               class="btn btn--gold btn--lg">
-              Order Boundary Line Overview ($49) <span class="btn__arrow" aria-hidden="true">→</span>
+              Order Partial Listing Image Pack ($49) <span class="btn__arrow" aria-hidden="true">→</span>
             </a>
           </div>
 
-          <p class="inline-switch inline-switch--left">Listing bare land without photos? <a href="<?php echo esc_url( $full_bundle_url ); ?>">See the Full 360° Listing Pack ($99) →</a></p>
+          <p class="inline-switch inline-switch--left">Listing without any photos yet? <a href="<?php echo esc_url( $full_bundle_url ); ?>">See the Full Listing Image Pack ($99) →</a></p>
 
           <div class="hero__proof-strip">
             <div class="hero__proof-item">
@@ -209,7 +209,7 @@ $overview_checkout_url = 'https://brokertricks.com/map/?cf6ro4a2lm=c88d107b-bce8
           </div>
         </div>
 
-        <p class="inline-switch">Need angled aerial views around acreage or wooded land too? <a href="<?php echo esc_url( $full_bundle_url ); ?>">Switch to the Listing Pack ($99) →</a></p>
+        <p class="inline-switch">Need angled aerial views around acreage or wooded land too? <a href="<?php echo esc_url( $full_bundle_url ); ?>">Switch to the Full Listing Image Pack ($99) →</a></p>
       </div>
     </section>
 
@@ -314,13 +314,13 @@ $overview_checkout_url = 'https://brokertricks.com/map/?cf6ro4a2lm=c88d107b-bce8
           <div class="final-cta__actions">
             <a href="<?php echo esc_url( $overview_checkout_url ); ?>"
               class="btn btn--gold btn--lg">
-              Order Boundary Line Overview ($49) <span class="btn__arrow" aria-hidden="true">→</span>
+              Order Partial Listing Image Pack ($49) <span class="btn__arrow" aria-hidden="true">→</span>
             </a>
             <span class="final-cta__alt-label">Need more than overheads?</span>
             <a href="<?php echo esc_url( $full_bundle_url ); ?>" class="btn btn--ghost btn--wrap">
               I want to skip the drone shoot and get full 360° aerial coverage live today <span class="btn__arrow" aria-hidden="true">→</span>
             </a>
-            <a href="<?php echo esc_url( $home_page_url . '#packages' ); ?>" class="final-cta__back">← Compare both packs on the home page</a>
+            <a href="<?php echo esc_url( $home_page_url . '#packages' ); ?>" class="final-cta__back">← Compare both image packs on the home page</a>
           </div>
         </div>
       </div>
@@ -334,7 +334,7 @@ $overview_checkout_url = 'https://brokertricks.com/map/?cf6ro4a2lm=c88d107b-bce8
       </div>
       <div class="footer__links">
         <a href="<?php echo esc_url( $home_page_url ); ?>">Home</a>
-        <a href="<?php echo esc_url( $full_bundle_url ); ?>">Listing Pack ($99)</a>
+        <a href="<?php echo esc_url( $full_bundle_url ); ?>">Full Listing ($99)</a>
         <a href="#overview-faq">FAQ</a>
       </div>
       <div class="footer__copy">© <span id="year"><?php echo esc_html( gmdate( 'Y' ) ); ?></span> BrokerTricks. All rights reserved.</div>

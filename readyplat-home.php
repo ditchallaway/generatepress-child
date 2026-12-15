@@ -57,8 +57,8 @@ $listing_checkout_url  = 'https://brokertricks.com/map/?cf6ro4a2lm=bd0197ce-24d8
       </a>
 
       <nav class="topbar__nav" aria-label="Page sections">
-        <a href="<?php echo esc_url( $basic_bundle_url ); ?>">Overview ($49)</a>
-        <a href="<?php echo esc_url( $full_bundle_url ); ?>">Listing Pack ($99)</a>
+        <a href="<?php echo esc_url( $basic_bundle_url ); ?>">Partial Listing ($49)</a>
+        <a href="<?php echo esc_url( $full_bundle_url ); ?>">Full Listing ($99)</a>
         <a href="#packages">Compare</a>
         <a href="#faq">FAQ</a>
       </nav>
@@ -199,106 +199,55 @@ $listing_checkout_url  = 'https://brokertricks.com/map/?cf6ro4a2lm=bd0197ce-24d8
       <div class="container">
         <div class="order-shell reveal">
           <div class="order-shell__header">
-            <p class="eyebrow eyebrow--gold">Two Packs · One-Time Purchase · No Subscription</p>
-            <h2 class="order-shell__title" id="packages-title">Which One Fits Your Listing?</h2>
-            <p class="order-shell__lede">Pick the option that matches where your listing stands right now—you can always switch if you want to compare.</p>
+            <p class="eyebrow eyebrow--gold">One-Time Purchase · No Subscription</p>
+            <h2 class="order-shell__title" id="packages-title">Which Image Pack Do You Need?</h2>
+            <p class="order-shell__lede">Pick the image pack that matches where your listing stands right now—you can always switch if you want to compare.</p>
           </div>
 
           <ul class="pricing-grid" role="list">
-            <!-- BOUNDARY LINE OVERVIEW (FEATURED / PERSONA 1) -->
+            <!-- PARTIAL LISTING IMAGE PACK (PERSONA 1) -->
             <li class="plan-card plan-card--featured">
               <p class="plan-card__ribbon">Add-On to Existing Photos</p>
               <div class="plan-card__head">
                 <div>
                   <p class="plan-card__kicker">3 Overhead Views</p>
-                  <h3 class="plan-card__name">Boundary Line Overview</h3>
+                  <h3 class="plan-card__name">Partial Listing Image Pack</h3>
                 </div>
                 <p class="plan-card__price-wrap"><span class="plan-card__price">$49</span></p>
               </div>
               <p class="plan-card__best-if">Already have listing photos and just need clear lot lines?</p>
-              <div class="overview-showcase">
-                <span class="radial-showcase__pill radial-showcase__pill--tl" aria-hidden="true">3 ZOOM LEVELS</span>
-                <button type="button" class="thumb-btn overview-shot overview-shot--primary"
-                  data-lightbox-src="<?php echo esc_url( $asset_base . 'example-images/Parcel_291365000/1-Close-Up_Overhead.png' ); ?>"
-                  data-lightbox-caption="Boundary Line Overview (Close-Up) — 0.4-acre lakefront lot with official boundary lines">
-                  <img src="<?php echo esc_url( $asset_base . 'example-images/Parcel_291365000/1-Close-Up_Overhead.png' ); ?>"
-                    alt="Close-up overhead of a 0.4-acre lakefront lot with a yellow parcel boundary. View full size."
-                    loading="lazy" width="1536" height="1024">
-                  <span class="shot-cap">Lot Close-Up</span>
-                </button>
-                <button type="button" class="thumb-btn overview-shot overview-shot--secondary"
-                  data-lightbox-src="<?php echo esc_url( $asset_base . 'example-images/Parcel_291365000/2-Wide-Angle_Overhead.png' ); ?>"
-                  data-lightbox-caption="Boundary Line Overview (Wide Context) — 0.4-acre lakefront lot showing road and neighbors">
-                  <img src="<?php echo esc_url( $asset_base . 'example-images/Parcel_291365000/2-Wide-Angle_Overhead.png' ); ?>"
-                    alt="Wide overhead of a 0.4-acre lakefront lot showing surrounding road and neighbors. View full size."
-                    loading="lazy" width="1536" height="1024">
-                  <span class="shot-cap">Wide Context</span>
-                </button>
-                <span class="radial-showcase__pill radial-showcase__pill--br" aria-hidden="true">+ Mid-Range Zoom</span>
-              </div>
-              <p class="plan-card__sample">Shown: 0.4-acre lakefront lot (2 of 3 included zoom levels)</p>
-              <p class="plan-card__fit">Three overhead boundary images at close, mid, and wide zoom levels—ready to drop straight alongside your ground photos, with no software or ZIP files.</p>
+              <a href="<?php echo esc_url( $basic_bundle_url ); ?>" class="pack-showcase" tabindex="-1" aria-hidden="true">
+                <img src="<?php echo esc_url( $asset_base . 'packs/partial-listing-pack.jpg' ); ?>"
+                  alt="Partial Listing Image Pack showing 3 overhead zoom levels"
+                  loading="lazy" width="1024" height="1024">
+              </a>
+              <p class="plan-card__fit">Best for agents who already have listing photos and need an attractive boundary line image—at three overhead zoom levels—so potential buyers know exactly what is for sale.</p>
               <div class="plan-card__actions">
-                <a href="<?php echo esc_url( $basic_bundle_url ); ?>" class="btn btn--gold btn--lg btn--block">Explore Overview ($49) <span class="btn__arrow" aria-hidden="true">→</span></a>
+                <a href="<?php echo esc_url( $basic_bundle_url ); ?>" class="btn btn--gold btn--lg btn--block">Explore Partial Listing Pack ($49) <span class="btn__arrow" aria-hidden="true">→</span></a>
                 <a href="<?php echo esc_url( $overview_checkout_url ); ?>" class="plan-card__direct">Already sure? Go straight to the map →</a>
               </div>
             </li>
 
-            <!-- BOUNDARY LINE LISTING PACK (PERSONA 2) -->
+            <!-- FULL LISTING IMAGE PACK (PERSONA 2) -->
             <li class="plan-card">
               <div class="plan-card__head">
                 <div>
                   <p class="plan-card__kicker">Full 360° Coverage</p>
-                  <h3 class="plan-card__name">Boundary Line Listing Pack</h3>
+                  <h3 class="plan-card__name">Full Listing Image Pack</h3>
                 </div>
                 <p class="plan-card__price-wrap">
                   <span class="plan-card__price">$99</span>
                 </p>
               </div>
-              <p class="plan-card__best-if">Listing vacant land or acreage and skipping the drone shoot?</p>
-              <div class="radial-showcase">
-                <span class="radial-showcase__pill radial-showcase__pill--tl" aria-hidden="true">ALL 6 AERIALS</span>
-                <span class="radial-showcase__ring" aria-hidden="true"></span>
-                <div class="radial-showcase__hub" aria-hidden="true">
-                  <strong>6<span>/6</span></strong>
-                  <small>Complete Set</small>
-                </div>
-                <button type="button" class="thumb-btn radial-shot radial-shot--wide" data-lightbox-src="<?php echo esc_url( $asset_base . 'example-images/Parcel_J37000584040000/2-Wide-Angle_Overhead.png' ); ?>"
-                  data-lightbox-caption="Boundary Line Listing Pack (2 of 6) — Wide-angle overhead showing winding river and roads">
-                  <img src="<?php echo esc_url( $asset_base . 'example-images/Parcel_J37000584040000/2-Wide-Angle_Overhead.png' ); ?>" alt="Wide context overhead, 2 of 6. View full size." loading="lazy" width="1536" height="1024">
-                  <span class="shot-cap">Wide Context</span>
-                </button>
-                <button type="button" class="thumb-btn radial-shot radial-shot--close" data-lightbox-src="<?php echo esc_url( $asset_base . 'example-images/Parcel_J37000584040000/1-Close-Up_Overhead.png' ); ?>"
-                  data-lightbox-caption="Boundary Line Listing Pack (1 of 6) — Close-up overhead of 263.8-acre riverfront farmland">
-                  <img src="<?php echo esc_url( $asset_base . 'example-images/Parcel_J37000584040000/1-Close-Up_Overhead.png' ); ?>" alt="Lot close-up overhead, 1 of 6. View full size." loading="lazy" width="1536" height="1024">
-                  <span class="shot-cap">Lot Close-Up</span>
-                </button>
-                <button type="button" class="thumb-btn radial-shot radial-shot--north" data-lightbox-src="<?php echo esc_url( $asset_base . 'example-images/Parcel_J37000584040000/3-North_View.png' ); ?>"
-                  data-lightbox-caption="Boundary Line Listing Pack (3 of 6) — North angled aerial of 263.8-acre farmland">
-                  <img src="<?php echo esc_url( $asset_base . 'example-images/Parcel_J37000584040000/3-North_View.png' ); ?>" alt="North angled view, 3 of 6. View full size." loading="lazy" width="1536" height="1024">
-                  <span class="shot-cap">North View</span>
-                </button>
-                <button type="button" class="thumb-btn radial-shot radial-shot--east" data-lightbox-src="<?php echo esc_url( $asset_base . 'example-images/Parcel_J37000584040000/5-East_View.png' ); ?>"
-                  data-lightbox-caption="Boundary Line Listing Pack (5 of 6) — East angled aerial of 263.8-acre farmland">
-                  <img src="<?php echo esc_url( $asset_base . 'example-images/Parcel_J37000584040000/5-East_View.png' ); ?>" alt="East angled view, 5 of 6. View full size." loading="lazy" width="1536" height="1024">
-                  <span class="shot-cap">East View</span>
-                </button>
-                <button type="button" class="thumb-btn radial-shot radial-shot--west" data-lightbox-src="<?php echo esc_url( $asset_base . 'example-images/Parcel_J37000584040000/6-West_View.png' ); ?>"
-                  data-lightbox-caption="Boundary Line Listing Pack (6 of 6) — West angled aerial of 263.8-acre farmland">
-                  <img src="<?php echo esc_url( $asset_base . 'example-images/Parcel_J37000584040000/6-West_View.png' ); ?>" alt="West angled view, 6 of 6. View full size." loading="lazy" width="1536" height="1024">
-                  <span class="shot-cap">West View</span>
-                </button>
-                <button type="button" class="thumb-btn radial-shot radial-shot--south" data-lightbox-src="<?php echo esc_url( $asset_base . 'example-images/Parcel_J37000584040000/4-South_View.png' ); ?>"
-                  data-lightbox-caption="Boundary Line Listing Pack (4 of 6) — South angled aerial of 263.8-acre farmland">
-                  <img src="<?php echo esc_url( $asset_base . 'example-images/Parcel_J37000584040000/4-South_View.png' ); ?>" alt="South angled view, 4 of 6. View full size." loading="lazy" width="1536" height="1024">
-                  <span class="shot-cap">South View</span>
-                </button>
-                <span class="radial-showcase__pill radial-showcase__pill--br" aria-hidden="true">360° COVERAGE</span>
-              </div>
-              <p class="plan-card__sample">Shown: 263.8-acre riverfront farmland</p>
-              <p class="plan-card__fit">Overhead perspectives plus angled aerials orbiting all four sides—everything you need to show large lots, acreage, waterfront, or wooded tracts today.</p>
+              <p class="plan-card__best-if">No photos yet and want to list the property right away?</p>
+              <a href="<?php echo esc_url( $full_bundle_url ); ?>" class="pack-showcase" tabindex="-1" aria-hidden="true">
+                <img src="<?php echo esc_url( $asset_base . 'packs/full-listing-pack.jpg' ); ?>"
+                  alt="Full Listing Image Pack showing 3 overhead zoom levels plus North, South, East, and West views"
+                  loading="lazy" width="1024" height="1024">
+              </a>
+              <p class="plan-card__fit">Best for agents without any photos who still want to list the property right away—three overhead zoom levels plus North, South, East, and West angled aerials.</p>
               <div class="plan-card__actions">
-                <a href="<?php echo esc_url( $full_bundle_url ); ?>" class="btn btn--dark btn--lg btn--block">Explore Listing Pack ($99) <span class="btn__arrow" aria-hidden="true">→</span></a>
+                <a href="<?php echo esc_url( $full_bundle_url ); ?>" class="btn btn--dark btn--lg btn--block">Explore Full Listing Pack ($99) <span class="btn__arrow" aria-hidden="true">→</span></a>
                 <a href="<?php echo esc_url( $listing_checkout_url ); ?>" class="plan-card__direct">Already sure? Go straight to the map →</a>
               </div>
             </li>
@@ -372,7 +321,7 @@ $listing_checkout_url  = 'https://brokertricks.com/map/?cf6ro4a2lm=bd0197ce-24d8
           </div>
         </div>
 
-        <p class="inline-switch">Not sure which pack fits? <a href="#packages">Compare Overview ($49) and Listing Pack ($99) ↑</a></p>
+        <p class="inline-switch">Not sure which image pack fits? <a href="#packages">Compare Partial Listing ($49) and Full Listing ($99) ↑</a></p>
       </div>
     </section>
 
@@ -436,10 +385,10 @@ $listing_checkout_url  = 'https://brokertricks.com/map/?cf6ro4a2lm=bd0197ce-24d8
         <div class="final-cta__bar reveal">
           <div>
             <h2 class="final-cta__title">Have a Listing Ready to Go?</h2>
-            <p>Choose your pack, click your lot on the map in about two minutes, and get your images via email in around
+            <p>Choose your image pack, click your lot on the map in about two minutes, and get your images via email in around
               half an hour.</p>
           </div>
-          <a href="#packages" class="btn btn--gold btn--lg">Choose Your Pack <span class="btn__arrow" aria-hidden="true">→</span></a>
+          <a href="#packages" class="btn btn--gold btn--lg">Choose Your Image Pack <span class="btn__arrow" aria-hidden="true">→</span></a>
         </div>
       </div>
     </section>
@@ -451,8 +400,8 @@ $listing_checkout_url  = 'https://brokertricks.com/map/?cf6ro4a2lm=bd0197ce-24d8
         <strong>ReadyPlat</strong> <span>by BrokerTricks · Parcel Line Images from Official County Records</span>
       </div>
       <div class="footer__links">
-        <a href="<?php echo esc_url( $basic_bundle_url ); ?>">Overview ($49)</a>
-        <a href="<?php echo esc_url( $full_bundle_url ); ?>">Listing Pack ($99)</a>
+        <a href="<?php echo esc_url( $basic_bundle_url ); ?>">Partial Listing ($49)</a>
+        <a href="<?php echo esc_url( $full_bundle_url ); ?>">Full Listing ($99)</a>
         <a href="#faq">FAQ</a>
       </div>
       <div class="footer__copy">© <span id="year"><?php echo esc_html( gmdate( 'Y' ) ); ?></span> BrokerTricks. All rights reserved.</div>

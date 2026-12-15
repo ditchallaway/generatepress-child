@@ -149,10 +149,10 @@ add_filter( 'pre_get_document_title', function ( $title ) {
         return 'Parcel Line Images. No Drone Required. | ReadyPlat';
     }
     if ( is_page_template( 'basic-bundle.php' ) ) {
-        return 'Boundary Line Overview (3 Overhead Images) — $49 | ReadyPlat';
+        return 'Partial Listing Image Pack (3 Overhead Views) — $49 | ReadyPlat';
     }
     if ( is_page_template( 'full-bundle.php' ) ) {
-        return 'Boundary Line Listing Pack (Full 360° Coverage) — $99 | ReadyPlat';
+        return 'Full Listing Image Pack (Full 360° Coverage) — $99 | ReadyPlat';
     }
 
     return $title;
