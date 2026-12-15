@@ -109,7 +109,7 @@ function brokertricks_enqueue_assets() {
     if ( file_exists( $theme_dir . '/js/parcel-map.js' ) ) {
         wp_enqueue_script(
             'brokertricks-google-maps',
-            'https://maps.googleapis.com/maps/api/js?key=AIzaSyB6OMFnuVXWUSgiKnVi2VpFOv7XdGppvSk',
+            'https://maps.googleapis.com/maps/api/js?key=AIzaSyB6OMFnuVXWUSgiKnVi2VpFOv7XdGppvSk&libraries=places',
             array(),
             null,
             true
