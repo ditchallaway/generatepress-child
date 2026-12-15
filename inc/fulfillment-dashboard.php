@@ -549,12 +549,318 @@ function btx_render_fulfillment_dashboard_script() {
         const WP_NONCE         = "<?php echo esc_js( wp_create_nonce( 'wp_rest' ) ); ?>";
 
         // ── State ────────────────────────────────────────────────
-        let pollCount      = 0;
-        let orderDataStore = [];   // populated after fetch
-        let listEl         = null; // .btx-files-card
-        let detailEl       = null; // .btx-detail
-        let noteEl         = null; // .btx-processing-note
-        let lastRenderKey  = '';
+        let pollCount         = 0;
+        let pollTimerId       = null;
+        let progressTickerId  = null;
+        let isTimedOut        = false;
+        let orderDataStore    = [];   // populated after fetch
+        let listEl            = null; // .btx-files-card
+        let detailEl          = null; // .btx-detail
+        let noteEl            = null; // .btx-processing-banner
+        let lastRenderKey     = '';
+
+        // ── Timed Wait Stages (Frontend Stepper) ─────────────────
+        const EXTENDED_WAIT_SEC = 180; // 3 min
+        const WAIT_STAGES = [
+            {
+                startSec  : 0,
+                stepLabel : 'Order confirmed',
+                rowLabel  : 'Confirming order…',
+                title     : 'Order confirmed — preparing your parcel…',
+                sub       : 'We received your order and queued your parcel for processing. This page updates automatically, and we’ll also email your download links.',
+                minPct    : 12,
+                maxPct    : 26,
+            },
+            {
+                startSec  : 15,
+                stepLabel : 'Locating parcel',
+                rowLabel  : 'Locating parcel boundaries…',
+                title     : 'Locating your parcel boundaries…',
+                sub       : 'Pulling parcel geometry and mapping boundary coordinates (KML). Estimated time: 1–3 minutes.',
+                minPct    : 26,
+                maxPct    : 54,
+            },
+            {
+                startSec  : 45,
+                stepLabel : 'Rendering views',
+                rowLabel  : 'Rendering aerial views…',
+                title     : 'Rendering your aerial parcel views…',
+                sub       : 'Generating high-resolution overhead and directional imagery. Estimated time: 1–3 minutes.',
+                minPct    : 54,
+                maxPct    : 85,
+            },
+            {
+                startSec  : 120,
+                stepLabel : 'Packaging files',
+                rowLabel  : 'Packaging your files…',
+                title     : 'Finalizing and packaging your files…',
+                sub       : 'Uploading high-res images and preparing your download links. Almost ready!',
+                minPct    : 85,
+                maxPct    : 95,
+            },
+        ];
+
+        function escapeHtml(str) {
+            return String(str == null ? '' : str).replace(/[&<>"']/g, function (ch) {
+                return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch];
+            });
+        }
+
+        function parseTimestampMs(v) {
+            if (v === null || v === undefined || v === '') return 0;
+            if (typeof v === 'number' || /^\d+$/.test(String(v))) {
+                const n = Number(v);
+                if (!n) return 0;
+                return n < 1e12 ? n * 1000 : n;
+            }
+            const t = new Date(v).getTime();
+            return Number.isFinite(t) ? t : 0;
+        }
+
+        function getFallbackWaitStorageKey(tokens) {
+            return 'btx_wait_start_' + (tokens && tokens.length ? tokens[0] : 'default');
+        }
+
+        function getFallbackWaitStartMs(tokens) {
+            const key = getFallbackWaitStorageKey(tokens);
+            try {
+                const saved = Number(sessionStorage.getItem(key));
+                if (saved > 0) return saved;
+            } catch (_) {}
+            const now = Date.now();
+            try {
+                sessionStorage.setItem(key, String(now));
+            } catch (_) {}
+            return now;
+        }
+
+        function clearFallbackWaitStart(tokens) {
+            try {
+                sessionStorage.removeItem(getFallbackWaitStorageKey(tokens));
+            } catch (_) {}
+        }
+
+        function formatElapsedDuration(elapsedSec) {
+            if (elapsedSec < 60) {
+                return '0:' + String(elapsedSec).padStart(2, '0');
+            }
+            const mins = Math.floor(elapsedSec / 60);
+            const secs = elapsedSec % 60;
+            return `${mins}m ${String(secs).padStart(2, '0')}s`;
+        }
+
+        function computeProgressState(startMs, paused) {
+            const safeStart  = startMs > 0 ? startMs : Date.now();
+            const elapsedSec = Math.max(0, Math.floor((Date.now() - safeStart) / 1000));
+            const isPaused   = Boolean(paused);
+            const isOldOrder = elapsedSec >= 3600;
+            const isExtended = elapsedSec >= EXTENDED_WAIT_SEC;
+
+            let stageIndex = 0;
+            for (let i = WAIT_STAGES.length - 1; i >= 0; i--) {
+                if (elapsedSec >= WAIT_STAGES[i].startSec) {
+                    stageIndex = i;
+                    break;
+                }
+            }
+
+            const stage       = WAIT_STAGES[stageIndex];
+            const nextStart   = stageIndex < WAIT_STAGES.length - 1 ? WAIT_STAGES[stageIndex + 1].startSec : EXTENDED_WAIT_SEC;
+            const span        = Math.max(1, nextStart - stage.startSec);
+            const stageRatio  = Math.min(1, Math.max(0, (elapsedSec - stage.startSec) / span));
+            const pct         = isExtended
+                ? 95
+                : Math.round(stage.minPct + (stage.maxPct - stage.minPct) * stageRatio);
+
+            const elapsedText = isOldOrder
+                ? 'Started ' + new Date(safeStart).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
+                : formatElapsedDuration(elapsedSec);
+
+            let title    = stage.title;
+            let sub      = stage.sub;
+            let rowLabel = stage.rowLabel;
+
+            if (isPaused) {
+                title    = 'Still processing in the background';
+                sub      = 'Auto-refresh paused after 5 minutes. Your order is still being handled — we’ll email your download links when ready, or you can check again now.';
+                rowLabel = 'Processing in background…';
+            } else if (isExtended) {
+                title    = 'Still working on your parcel visuals…';
+                sub      = 'This is taking a little longer than our usual 1–3 minutes. You don’t need to wait here — we’ll email your download links as soon as they’re ready.';
+                rowLabel = 'Still generating (taking a bit longer)…';
+            }
+
+            let metaText;
+            if (isPaused) {
+                metaText = 'Auto-refresh paused';
+            } else if (isOldOrder) {
+                metaText = elapsedText;
+            } else if (isExtended) {
+                metaText = `Elapsed ${elapsedText}`;
+            } else {
+                metaText = `Elapsed ${elapsedText} · Est. 1–3 min`;
+            }
+
+            return {
+                stageIndex,
+                pct,
+                elapsedSec,
+                isOldOrder,
+                isExtended,
+                isPaused,
+                title,
+                sub,
+                rowLabel,
+                elapsedText,
+                metaText,
+            };
+        }
+
+        function buildProgressBannerHtml(startMs, options) {
+            const opts         = options || {};
+            const pendingCount = opts.pendingCount || 1;
+            const state        = computeProgressState(startMs, opts.paused);
+            const titleText    = (!state.isPaused && !state.isExtended && pendingCount > 1)
+                ? `${state.title} (${pendingCount} orders)`
+                : state.title;
+
+            const stepsHtml = WAIT_STAGES.map((st, idx) => {
+                const isDone   = idx < state.stageIndex;
+                const isActive = idx === state.stageIndex;
+                const cls      = isDone ? 'btx-step btx-step--done' : (isActive ? 'btx-step btx-step--active' : 'btx-step');
+                const dotText  = isDone ? '✓' : String(idx + 1);
+                return `
+                    <li class="${cls}">
+                        <span class="btx-step__dot" aria-hidden="true">${dotText}</span>
+                        <span class="btx-step__label">${escapeHtml(st.stepLabel)}</span>
+                    </li>
+                `;
+            }).join('');
+
+            return `
+                <div class="btx-processing-banner${state.isPaused ? ' btx-processing-banner--paused' : ''}"
+                     data-btx-progress-banner="1"
+                     data-start-ms="${Number(startMs) || Date.now()}"
+                     data-pending-count="${pendingCount}">
+                    <div class="btx-processing-banner__top">
+                        <div class="btx-processing-banner__header">
+                            <span class="btx-spinner btx-spinner--lg"${state.isPaused ? ' hidden' : ''} aria-hidden="true"></span>
+                            <span class="btx-processing-banner__pause-icon"${state.isPaused ? '' : ' hidden'} aria-hidden="true">&#9208;</span>
+                            <div aria-live="polite" aria-atomic="true">
+                                <div class="btx-processing-banner__title">${escapeHtml(titleText)}</div>
+                                <div class="btx-processing-banner__sub">${escapeHtml(state.sub)}</div>
+                            </div>
+                        </div>
+                        <div class="btx-processing-banner__meta" aria-live="off">${escapeHtml(state.metaText)}</div>
+                    </div>
+                    <div class="btx-progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${state.pct}" aria-label="Order processing progress">
+                        <div class="btx-progress-fill" style="width:${state.pct}%"></div>
+                    </div>
+                    <ol class="btx-stepper">
+                        ${stepsHtml}
+                    </ol>
+                    <div class="btx-processing-banner__actions"${state.isPaused ? '' : ' hidden'}>
+                        <button type="button" class="btx-processing-banner__refresh">Check status now</button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function updateAllProgressElements() {
+            const banners = container.querySelectorAll('[data-btx-progress-banner="1"]');
+            banners.forEach(banner => {
+                const startMs      = Number(banner.dataset.startMs) || Date.now();
+                const pendingCount = Number(banner.dataset.pendingCount) || 1;
+                const state        = computeProgressState(startMs, isTimedOut);
+                const titleText    = (!state.isPaused && !state.isExtended && pendingCount > 1)
+                    ? `${state.title} (${pendingCount} orders)`
+                    : state.title;
+
+                banner.classList.toggle('btx-processing-banner--paused', state.isPaused);
+
+                const spinnerEl = banner.querySelector('.btx-spinner--lg');
+                const pauseEl   = banner.querySelector('.btx-processing-banner__pause-icon');
+                if (spinnerEl) spinnerEl.hidden = state.isPaused;
+                if (pauseEl)   pauseEl.hidden   = !state.isPaused;
+
+                const titleEl = banner.querySelector('.btx-processing-banner__title');
+                if (titleEl && titleEl.textContent !== titleText) {
+                    titleEl.textContent = titleText;
+                }
+                const subEl = banner.querySelector('.btx-processing-banner__sub');
+                if (subEl && subEl.textContent !== state.sub) {
+                    subEl.textContent = state.sub;
+                }
+                const metaEl = banner.querySelector('.btx-processing-banner__meta');
+                if (metaEl && metaEl.textContent !== state.metaText) {
+                    metaEl.textContent = state.metaText;
+                }
+
+                const trackEl = banner.querySelector('.btx-progress-track');
+                const fillEl  = banner.querySelector('.btx-progress-fill');
+                if (trackEl) trackEl.setAttribute('aria-valuenow', String(state.pct));
+                if (fillEl)  fillEl.style.width = `${state.pct}%`;
+
+                const stepEls = banner.querySelectorAll('.btx-step');
+                stepEls.forEach((stepEl, idx) => {
+                    const isDone   = idx < state.stageIndex;
+                    const isActive = idx === state.stageIndex;
+                    stepEl.classList.toggle('btx-step--done', isDone);
+                    stepEl.classList.toggle('btx-step--active', isActive);
+                    const dotEl = stepEl.querySelector('.btx-step__dot');
+                    if (dotEl) {
+                        const targetDot = isDone ? '✓' : String(idx + 1);
+                        if (dotEl.textContent !== targetDot) dotEl.textContent = targetDot;
+                    }
+                });
+
+                const actionsEl = banner.querySelector('.btx-processing-banner__actions');
+                if (actionsEl) actionsEl.hidden = !state.isPaused;
+            });
+
+            const pendingRows = container.querySelectorAll('.btx-files-row--processing[data-start-ms]');
+            pendingRows.forEach(row => {
+                const startMs = Number(row.dataset.startMs) || Date.now();
+                const state   = computeProgressState(startMs, isTimedOut);
+
+                const rowSpinner = row.querySelector('.btx-spinner');
+                if (rowSpinner) rowSpinner.hidden = state.isPaused;
+
+                const stageEl = row.querySelector('.btx-row-stage-text');
+                if (stageEl && stageEl.textContent !== state.rowLabel) {
+                    stageEl.textContent = state.rowLabel;
+                }
+
+                const countEl = row.querySelector('.btx-files-row__count');
+                if (countEl) {
+                    const rowCountText = state.isPaused
+                        ? 'Paused'
+                        : (state.isOldOrder ? state.elapsedText : `Elapsed ${state.elapsedText}`);
+                    if (countEl.textContent !== rowCountText) {
+                        countEl.textContent = rowCountText;
+                    }
+                }
+            });
+        }
+
+        function startProgressTicker() {
+            if (isTimedOut || progressTickerId) return;
+            progressTickerId = setInterval(updateAllProgressElements, 1000);
+        }
+
+        function stopProgressTicker() {
+            if (progressTickerId) {
+                clearInterval(progressTickerId);
+                progressTickerId = null;
+            }
+        }
+
+        container.addEventListener('click', function (e) {
+            const refreshBtn = e.target && e.target.closest('.btx-processing-banner__refresh');
+            if (!refreshBtn) return;
+            e.preventDefault();
+            retryPolling();
+        });
 
         // ── Checkout tokens ──────────────────────────────────────
         function getTokens() {
@@ -1302,17 +1608,11 @@ function btx_render_fulfillment_dashboard_script() {
 
             if (!data.isFulfilled) {
                 subtitleEl.innerHTML = '<span class="btx-badge btx-badge--processing">Processing</span>';
-                body.innerHTML = `
-                    <div class="btx-processing-banner">
-                        <div class="btx-processing-banner__header">
-                            <span class="btx-spinner btx-spinner--lg"></span>
-                            <div>
-                                <div class="btx-processing-banner__title">Generating your parcel visuals…</div>
-                                <div class="btx-processing-banner__sub">Estimated time: 1–3 minutes. This page will update automatically as soon as your files are ready, and we'll also email you the download links.</div>
-                            </div>
-                        </div>
-                    </div>
-                `;
+                body.innerHTML = buildProgressBannerHtml(data.createdAtMs, {
+                    paused       : isTimedOut,
+                    pendingCount : 1,
+                });
+                if (!isTimedOut) startProgressTicker();
             } else {
                 const images = data.downloads.filter(d => isImageKey(d.key));
                 const kml    = data.downloads.find(d => d.key === 'kml_url');
@@ -1509,6 +1809,33 @@ function btx_render_fulfillment_dashboard_script() {
             `;
         }
 
+        function renderWaitingProgressShell(waitStartMs) {
+            const waitingKey = '__waiting_' + waitStartMs;
+            if (lastRenderKey === waitingKey) return;
+            lastRenderKey = waitingKey;
+
+            const state        = computeProgressState(waitStartMs, isTimedOut);
+            const rowCountText = state.isPaused
+                ? 'Paused'
+                : (state.isOldOrder ? state.elapsedText : `Elapsed ${state.elapsedText}`);
+
+            container.innerHTML = `
+                <h2 class="btx-files-heading">My Files</h2>
+                ${buildProgressBannerHtml(waitStartMs, { paused: isTimedOut, pendingCount: 1 })}
+                <div class="btx-files-card">
+                    <div class="btx-files-row btx-files-row--processing" data-start-ms="${waitStartMs}">
+                        <div class="btx-files-row__id">New Order</div>
+                        <div class="btx-files-row__date"><span class="btx-spinner"${state.isPaused ? ' hidden' : ''}></span><span class="btx-row-stage-text">${escapeHtml(state.rowLabel)}</span></div>
+                        <div class="btx-files-row__count">${escapeHtml(rowCountText)}</div>
+                        <div class="btx-files-row__status">
+                            <span class="btx-badge btx-badge--processing">Processing</span>
+                        </div>
+                    </div>
+                </div>
+            `;
+            startProgressTicker();
+        }
+
         // Render initial status immediately so the dashboard is never blank
         container.innerHTML = renderStatusShell(
             'Checking order fulfillment status…',
@@ -1533,20 +1860,12 @@ function btx_render_fulfillment_dashboard_script() {
                 });
 
                 if (res.status === 401) {
+                    stopProgressTicker();
                     container.innerHTML = '<h2 class="btx-files-heading">My Files</h2><p>Please log in to view your files.</p>';
                     return false;
                 }
                 if (res.status === 404) {
-                    if (!lastRenderKey) {
-                        container.innerHTML = renderStatusShell(
-                            'Order received — generating your parcel visuals…',
-                            'Your order is being processed. Estimated time: 1–3 minutes. This page will update automatically when your files are ready, and we will also email you the download links.',
-                            'New Order',
-                            'Generating files…',
-                            'ETA: 1–3 min',
-                            'Processing'
-                        );
-                    }
+                    renderWaitingProgressShell(getFallbackWaitStartMs(tokens));
                     return true; // not ready yet — keep polling
                 }
                 if (!res.ok) {
@@ -1567,18 +1886,12 @@ function btx_render_fulfillment_dashboard_script() {
                 const orders = data.orders || [];
                 if (orders.length === 0) {
                     if (tokens.length > 0 && pollCount < 12) {
-                        if (!lastRenderKey) {
-                            container.innerHTML = renderStatusShell(
-                                'Order received — preparing your parcel visuals…',
-                                'Your order is being finalized. Estimated time: 1–3 minutes. This page will update automatically when your files are ready.',
-                                'New Order',
-                                'Generating files…',
-                                'ETA: 1–3 min',
-                                'Processing'
-                            );
-                        }
+                        renderWaitingProgressShell(getFallbackWaitStartMs(tokens));
                         return true;
                     }
+                    stopProgressTicker();
+                    clearFallbackWaitStart(tokens);
+                    lastRenderKey = '__empty__';
                     container.innerHTML = '<h2 class="btx-files-heading">My Files</h2><p>You have no orders yet.</p>';
                     return pollCount < 6;
                 }
@@ -1586,13 +1899,7 @@ function btx_render_fulfillment_dashboard_script() {
                 // Sort: unfulfilled (still generating) orders always on top,
                 // then newest first — prefer fulfilled_at, fall back to created_at.
                 function orderTime(o) {
-                    var v = (o.metadata && o.metadata.fulfilled_at) || o.created_at || 0;
-                    // SureCart created_at is a unix timestamp in seconds
-                    if (typeof v === 'number' || /^\d+$/.test(String(v))) {
-                        v = Number(v);
-                        return v < 1e12 ? v * 1000 : v;
-                    }
-                    return new Date(v).getTime() || 0;
+                    return parseTimestampMs((o.metadata && o.metadata.fulfilled_at) || o.created_at);
                 }
                 function isPending(o) {
                     return !(o.metadata && o.metadata.fulfilled_at);
@@ -1603,7 +1910,8 @@ function btx_render_fulfillment_dashboard_script() {
                     return orderTime(b) - orderTime(a);
                 });
 
-                const isWaitingForFiles = orders.some(isPending);
+                const pendingOrders     = orders.filter(isPending);
+                const isWaitingForFiles = pendingOrders.length > 0;
                 const renderKey = JSON.stringify(orders.map(o => [
                     o.id,
                     o.fulfillment_status,
@@ -1611,7 +1919,14 @@ function btx_render_fulfillment_dashboard_script() {
                     o.metadata,
                 ]));
 
+                if (!isWaitingForFiles) {
+                    stopProgressTicker();
+                    isTimedOut = false;
+                    clearFallbackWaitStart(tokens);
+                }
+
                 if (renderKey === lastRenderKey) {
+                    if (isWaitingForFiles && !isTimedOut) startProgressTicker();
                     return isWaitingForFiles || pollCount < 6;
                 }
                 lastRenderKey = renderKey;
@@ -1631,18 +1946,15 @@ function btx_render_fulfillment_dashboard_script() {
                 container.appendChild(detailEl);
 
                 if (isWaitingForFiles) {
-                    noteEl = document.createElement('div');
-                    noteEl.className = 'btx-processing-banner';
-                    noteEl.innerHTML = `
-                        <div class="btx-processing-banner__header">
-                            <span class="btx-spinner btx-spinner--lg"></span>
-                            <div>
-                                <div class="btx-processing-banner__title">Generating your parcel visuals…</div>
-                                <div class="btx-processing-banner__sub">Estimated time: 1–3 minutes. This page updates automatically as soon as your files are ready, and we'll also email you the download links.</div>
-                            </div>
-                        </div>
-                    `;
+                    const bannerStartMs = parseTimestampMs(pendingOrders[0].created_at) || getFallbackWaitStartMs(tokens);
+                    const bannerWrap    = document.createElement('div');
+                    bannerWrap.innerHTML = buildProgressBannerHtml(bannerStartMs, {
+                        paused       : isTimedOut,
+                        pendingCount : pendingOrders.length,
+                    });
+                    noteEl = bannerWrap.firstElementChild;
                     container.appendChild(noteEl);
+                    startProgressTicker();
                 }
 
                 listEl = document.createElement('div');
@@ -1654,6 +1966,7 @@ function btx_render_fulfillment_dashboard_script() {
                 for (const order of orders) {
                     const meta        = order.metadata;
                     const isFulfilled = Boolean(meta && meta.fulfilled_at);
+                    const createdAtMs = parseTimestampMs(order.created_at) || getFallbackWaitStartMs(tokens);
 
                     visibleCount++;
                     const row = document.createElement('div');
@@ -1680,19 +1993,25 @@ function btx_render_fulfillment_dashboard_script() {
                             </div>
                         `;
 
-                        orderDataStore.push({ id: order.id, identifier, isFulfilled: true, meta, fulfilledDate, downloads });
+                        orderDataStore.push({ id: order.id, identifier, isFulfilled: true, meta, fulfilledDate, downloads, createdAtMs });
                     } else {
+                        const state        = computeProgressState(createdAtMs, isTimedOut);
+                        const rowCountText = state.isPaused
+                            ? 'Paused'
+                            : (state.isOldOrder ? state.elapsedText : `Elapsed ${state.elapsedText}`);
+
                         row.classList.add('btx-files-row--processing');
+                        row.dataset.startMs = String(createdAtMs);
                         row.innerHTML = `
                             <div class="btx-files-row__id">${identifier}</div>
-                            <div class="btx-files-row__date"><span class="btx-spinner"></span>Generating files…</div>
-                            <div class="btx-files-row__count">ETA: 1–3 min</div>
+                            <div class="btx-files-row__date"><span class="btx-spinner"${state.isPaused ? ' hidden' : ''}></span><span class="btx-row-stage-text">${escapeHtml(state.rowLabel)}</span></div>
+                            <div class="btx-files-row__count">${escapeHtml(rowCountText)}</div>
                             <div class="btx-files-row__status">
                                 <span class="btx-badge btx-badge--processing">Processing</span>
                             </div>
                         `;
 
-                        orderDataStore.push({ id: order.id, identifier, isFulfilled: false, meta: null, fulfilledDate: '', downloads: [] });
+                        orderDataStore.push({ id: order.id, identifier, isFulfilled: false, meta: null, fulfilledDate: '', downloads: [], createdAtMs });
                     }
 
                     row.addEventListener('click', function () {
@@ -1735,10 +2054,35 @@ function btx_render_fulfillment_dashboard_script() {
         }
 
         async function runPoller() {
-            const keepGoing = await fetchAndRenderFiles();
-            if (keepGoing && pollCount++ < MAX_POLLS) {
-                setTimeout(runPoller, POLL_INTERVAL_MS);
+            if (pollTimerId) {
+                clearTimeout(pollTimerId);
+                pollTimerId = null;
             }
+            const keepGoing = await fetchAndRenderFiles();
+            if (keepGoing) {
+                if (pollCount < MAX_POLLS) {
+                    pollCount++;
+                    pollTimerId = setTimeout(runPoller, POLL_INTERVAL_MS);
+                } else {
+                    isTimedOut = true;
+                    stopProgressTicker();
+                    updateAllProgressElements();
+                }
+            } else {
+                stopProgressTicker();
+            }
+        }
+
+        function retryPolling() {
+            if (pollTimerId) {
+                clearTimeout(pollTimerId);
+                pollTimerId = null;
+            }
+            pollCount  = 0;
+            isTimedOut = false;
+            updateAllProgressElements();
+            startProgressTicker();
+            runPoller();
         }
 
         runPoller();
