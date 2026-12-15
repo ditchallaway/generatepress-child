@@ -200,14 +200,13 @@ $listing_checkout_url  = 'https://brokertricks.com/map/?cf6ro4a2lm=bd0197ce-24d8
         <div class="order-shell reveal">
           <div class="order-shell__header">
             <p class="eyebrow eyebrow--gold">One-Time Purchase · No Subscription</p>
-            <h2 class="order-shell__title" id="packages-title">Which Image Pack Do You Need?</h2>
+            <h2 class="order-shell__title" id="packages-title">Only Pay For What You Need.</h2>
             <p class="order-shell__lede">Pick the image pack that matches where your listing stands right now—you can always switch if you want to compare.</p>
           </div>
 
           <ul class="pricing-grid" role="list">
             <!-- PARTIAL LISTING IMAGE PACK (PERSONA 1) -->
-            <li class="plan-card plan-card--featured">
-              <p class="plan-card__ribbon">Add-On to Existing Photos</p>
+            <li class="plan-card">
               <div class="plan-card__head">
                 <div>
                   <p class="plan-card__kicker">3 Overhead Views</p>
@@ -223,7 +222,7 @@ $listing_checkout_url  = 'https://brokertricks.com/map/?cf6ro4a2lm=bd0197ce-24d8
               </a>
               <p class="plan-card__fit">Best for agents who already have listing photos and need an attractive boundary line image—at three overhead zoom levels—so potential buyers know exactly what is for sale.</p>
               <div class="plan-card__actions">
-                <a href="<?php echo esc_url( $basic_bundle_url ); ?>" class="btn btn--gold btn--lg btn--block">Explore Partial Listing Pack ($49) <span class="btn__arrow" aria-hidden="true">→</span></a>
+                <a href="<?php echo esc_url( $basic_bundle_url ); ?>" class="btn btn--dark btn--lg btn--block">Explore Partial Listing Pack ($49) <span class="btn__arrow" aria-hidden="true">→</span></a>
                 <a href="<?php echo esc_url( $overview_checkout_url ); ?>" class="plan-card__direct">Already sure? Go straight to the map →</a>
               </div>
             </li>
@@ -247,13 +246,13 @@ $listing_checkout_url  = 'https://brokertricks.com/map/?cf6ro4a2lm=bd0197ce-24d8
               </a>
               <p class="plan-card__fit">Best for agents without any photos who still want to list the property right away—three overhead zoom levels plus North, South, East, and West angled aerials.</p>
               <div class="plan-card__actions">
-                <a href="<?php echo esc_url( $full_bundle_url ); ?>" class="btn btn--dark btn--lg btn--block">Explore Full Listing Pack ($99) <span class="btn__arrow" aria-hidden="true">→</span></a>
+                <a href="<?php echo esc_url( $full_bundle_url ); ?>" class="btn btn--gold btn--lg btn--block">Explore Full Listing Pack ($99) <span class="btn__arrow" aria-hidden="true">→</span></a>
                 <a href="<?php echo esc_url( $listing_checkout_url ); ?>" class="plan-card__direct">Already sure? Go straight to the map →</a>
               </div>
             </li>
           </ul>
 
-          <p class="order-shell__trust"><strong>Included on every order:</strong> MLS-ready web files and high-res print files.</p>
+          <p class="order-shell__trust"><strong>Preview your lot on the map before you pay.</strong> Ready-to-upload images arrive in your inbox in about 30 minutes—no software or ZIP files.</p>
 
           <!-- FREE DIY KIT: secondary path, below the paid options -->
           <div class="diy-card" aria-labelledby="diy-title">
