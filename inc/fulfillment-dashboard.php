@@ -693,12 +693,17 @@ function btx_render_fulfillment_dashboard_script() {
             let metaText;
             if (isPaused) {
                 metaText = 'Auto-refresh paused';
-            } else if (isOldOrder) {
-                metaText = elapsedText;
-            } else if (isExtended) {
-                metaText = `Elapsed ${elapsedText}`;
             } else {
-                metaText = `Elapsed ${elapsedText} · Est. 1–3 min`;
+                metaText = elapsedText;
+            }
+
+            let rowNote;
+            if (isPaused) {
+                rowNote = 'Auto-refresh paused — we’ll email your download links when ready.';
+            } else if (isExtended) {
+                rowNote = 'Taking a bit longer than usual — we’ll email your links as soon as they’re ready.';
+            } else {
+                rowNote = `Step ${stageIndex + 1} of ${WAIT_STAGES.length} · Usually takes 1–3 min — we’ll also email your links.`;
             }
 
             return {
@@ -711,9 +716,35 @@ function btx_render_fulfillment_dashboard_script() {
                 title,
                 sub,
                 rowLabel,
+                rowNote,
                 elapsedText,
                 metaText,
             };
+        }
+
+        function buildPendingRowInnerHtml(identifier, startMs, paused) {
+            const state        = computeProgressState(startMs, paused);
+            const rowCountText = state.isPaused ? 'Paused' : state.elapsedText;
+            const badgeClass   = state.isPaused ? 'btx-badge--paused' : 'btx-badge--processing';
+            const badgeText    = state.isPaused ? 'Paused' : 'Processing';
+
+            return `
+                <div class="btx-files-row__id">${escapeHtml(identifier)}</div>
+                <div class="btx-files-row__date"><span class="btx-spinner"${state.isPaused ? ' hidden' : ''}></span><span class="btx-row-stage-text">${escapeHtml(state.rowLabel)}</span></div>
+                <div class="btx-files-row__count">${escapeHtml(rowCountText)}</div>
+                <div class="btx-files-row__status">
+                    <span class="btx-badge ${badgeClass}">${badgeText}</span>
+                </div>
+                <div class="btx-row-progress">
+                    <div class="btx-progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${state.pct}" aria-label="Order processing progress">
+                        <div class="btx-progress-fill" style="width:${state.pct}%"></div>
+                    </div>
+                    <div class="btx-row-progress__footer">
+                        <span class="btx-row-progress__note" aria-live="polite">${escapeHtml(state.rowNote)}</span>
+                        <button type="button" class="btx-processing-banner__refresh btx-processing-banner__refresh--inline"${state.isPaused ? '' : ' hidden'}>Check status now</button>
+                    </div>
+                </div>
+            `;
         }
 
         function buildProgressBannerHtml(startMs, options) {
@@ -823,6 +854,8 @@ function btx_render_fulfillment_dashboard_script() {
                 const startMs = Number(row.dataset.startMs) || Date.now();
                 const state   = computeProgressState(startMs, isTimedOut);
 
+                row.classList.toggle('btx-files-row--paused', state.isPaused);
+
                 const rowSpinner = row.querySelector('.btx-spinner');
                 if (rowSpinner) rowSpinner.hidden = state.isPaused;
 
@@ -833,13 +866,34 @@ function btx_render_fulfillment_dashboard_script() {
 
                 const countEl = row.querySelector('.btx-files-row__count');
                 if (countEl) {
-                    const rowCountText = state.isPaused
-                        ? 'Paused'
-                        : (state.isOldOrder ? state.elapsedText : `Elapsed ${state.elapsedText}`);
+                    const rowCountText = state.isPaused ? 'Paused' : state.elapsedText;
                     if (countEl.textContent !== rowCountText) {
                         countEl.textContent = rowCountText;
                     }
                 }
+
+                const badgeEl = row.querySelector('.btx-badge');
+                if (badgeEl) {
+                    badgeEl.classList.toggle('btx-badge--paused', state.isPaused);
+                    badgeEl.classList.toggle('btx-badge--processing', !state.isPaused);
+                    const badgeText = state.isPaused ? 'Paused' : 'Processing';
+                    if (badgeEl.textContent !== badgeText) {
+                        badgeEl.textContent = badgeText;
+                    }
+                }
+
+                const trackEl = row.querySelector('.btx-progress-track');
+                const fillEl  = row.querySelector('.btx-progress-fill');
+                if (trackEl) trackEl.setAttribute('aria-valuenow', String(state.pct));
+                if (fillEl)  fillEl.style.width = `${state.pct}%`;
+
+                const noteTextEl = row.querySelector('.btx-row-progress__note');
+                if (noteTextEl && noteTextEl.textContent !== state.rowNote) {
+                    noteTextEl.textContent = state.rowNote;
+                }
+
+                const refreshBtn = row.querySelector('.btx-processing-banner__refresh');
+                if (refreshBtn) refreshBtn.hidden = !state.isPaused;
             });
         }
 
@@ -1607,7 +1661,9 @@ function btx_render_fulfillment_dashboard_script() {
             body.innerHTML   = '';
 
             if (!data.isFulfilled) {
-                subtitleEl.innerHTML = '<span class="btx-badge btx-badge--processing">Processing</span>';
+                subtitleEl.innerHTML = isTimedOut
+                    ? '<span class="btx-badge btx-badge--paused">Paused</span>'
+                    : '<span class="btx-badge btx-badge--processing">Processing</span>';
                 body.innerHTML = buildProgressBannerHtml(data.createdAtMs, {
                     paused       : isTimedOut,
                     pendingCount : 1,
@@ -1787,15 +1843,6 @@ function btx_render_fulfillment_dashboard_script() {
         function renderStatusShell(titleText, subtitleText, rowIdText, rowDateText, rowCountText, badgeText) {
             return `
                 <h2 class="btx-files-heading">My Files</h2>
-                <div class="btx-processing-banner">
-                    <div class="btx-processing-banner__header">
-                        <span class="btx-spinner btx-spinner--lg"></span>
-                        <div>
-                            <div class="btx-processing-banner__title">${titleText}</div>
-                            <div class="btx-processing-banner__sub">${subtitleText}</div>
-                        </div>
-                    </div>
-                </div>
                 <div class="btx-files-card">
                     <div class="btx-files-row btx-files-row--processing">
                         <div class="btx-files-row__id">${rowIdText}</div>
@@ -1814,22 +1861,11 @@ function btx_render_fulfillment_dashboard_script() {
             if (lastRenderKey === waitingKey) return;
             lastRenderKey = waitingKey;
 
-            const state        = computeProgressState(waitStartMs, isTimedOut);
-            const rowCountText = state.isPaused
-                ? 'Paused'
-                : (state.isOldOrder ? state.elapsedText : `Elapsed ${state.elapsedText}`);
-
             container.innerHTML = `
                 <h2 class="btx-files-heading">My Files</h2>
-                ${buildProgressBannerHtml(waitStartMs, { paused: isTimedOut, pendingCount: 1 })}
                 <div class="btx-files-card">
-                    <div class="btx-files-row btx-files-row--processing" data-start-ms="${waitStartMs}">
-                        <div class="btx-files-row__id">New Order</div>
-                        <div class="btx-files-row__date"><span class="btx-spinner"${state.isPaused ? ' hidden' : ''}></span><span class="btx-row-stage-text">${escapeHtml(state.rowLabel)}</span></div>
-                        <div class="btx-files-row__count">${escapeHtml(rowCountText)}</div>
-                        <div class="btx-files-row__status">
-                            <span class="btx-badge btx-badge--processing">Processing</span>
-                        </div>
+                    <div class="btx-files-row btx-files-row--processing${isTimedOut ? ' btx-files-row--paused' : ''}" data-start-ms="${waitStartMs}">
+                        ${buildPendingRowInnerHtml('New Order', waitStartMs, isTimedOut)}
                     </div>
                 </div>
             `;
@@ -1946,14 +1982,6 @@ function btx_render_fulfillment_dashboard_script() {
                 container.appendChild(detailEl);
 
                 if (isWaitingForFiles) {
-                    const bannerStartMs = parseTimestampMs(pendingOrders[0].created_at) || getFallbackWaitStartMs(tokens);
-                    const bannerWrap    = document.createElement('div');
-                    bannerWrap.innerHTML = buildProgressBannerHtml(bannerStartMs, {
-                        paused       : isTimedOut,
-                        pendingCount : pendingOrders.length,
-                    });
-                    noteEl = bannerWrap.firstElementChild;
-                    container.appendChild(noteEl);
                     startProgressTicker();
                 }
 
@@ -1995,26 +2023,16 @@ function btx_render_fulfillment_dashboard_script() {
 
                         orderDataStore.push({ id: order.id, identifier, isFulfilled: true, meta, fulfilledDate, downloads, createdAtMs });
                     } else {
-                        const state        = computeProgressState(createdAtMs, isTimedOut);
-                        const rowCountText = state.isPaused
-                            ? 'Paused'
-                            : (state.isOldOrder ? state.elapsedText : `Elapsed ${state.elapsedText}`);
-
                         row.classList.add('btx-files-row--processing');
+                        if (isTimedOut) row.classList.add('btx-files-row--paused');
                         row.dataset.startMs = String(createdAtMs);
-                        row.innerHTML = `
-                            <div class="btx-files-row__id">${identifier}</div>
-                            <div class="btx-files-row__date"><span class="btx-spinner"${state.isPaused ? ' hidden' : ''}></span><span class="btx-row-stage-text">${escapeHtml(state.rowLabel)}</span></div>
-                            <div class="btx-files-row__count">${escapeHtml(rowCountText)}</div>
-                            <div class="btx-files-row__status">
-                                <span class="btx-badge btx-badge--processing">Processing</span>
-                            </div>
-                        `;
+                        row.innerHTML = buildPendingRowInnerHtml(identifier, createdAtMs, isTimedOut);
 
                         orderDataStore.push({ id: order.id, identifier, isFulfilled: false, meta: null, fulfilledDate: '', downloads: [], createdAtMs });
                     }
 
-                    row.addEventListener('click', function () {
+                    row.addEventListener('click', function (e) {
+                        if (e.target && e.target.closest('.btx-processing-banner__refresh')) return;
                         pushOrderUrl(order.id);
                         openDetail(dataIndex);
                     });

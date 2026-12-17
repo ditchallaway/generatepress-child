@@ -80,7 +80,13 @@ $listing_checkout_url = 'https://brokertricks.com/map/?cf6ro4a2lm=bd0197ce-24d8-
 
         <div class="hero__pill hero__pill--audience">
           <img src="<?php echo esc_url( $asset_base . 'avatars/audience-avatars.png' ); ?>" alt="" width="149" height="65" class="hero__avatars-img" aria-hidden="true">
-          <span>For Agents &amp; Listing Coordinators</span>
+          <div class="hero__audience-copy">
+            <strong class="hero__audience-title">For Real Estate Professionals.</strong>
+            <span class="hero__audience-roles">
+              <span class="hero__audience-role"><span class="hero__audience-check" aria-hidden="true">✓</span> Agents</span>
+              <span class="hero__audience-role"><span class="hero__audience-check" aria-hidden="true">✓</span> Listing Coordinators</span>
+            </span>
+          </div>
         </div>
 
         <h1 class="hero__title">

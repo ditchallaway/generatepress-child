@@ -76,13 +76,44 @@ a[href*="action=index"][href*="model=download"],
 }
 .btx-files-row:first-child { border-top: none; }
 .btx-files-row:hover        { background: #f8fafc; }
-.btx-files-row--processing  { background: #fffbeb; }
-.btx-files-row--processing:hover { background: #fef3c7; }
-
 .btx-files-row__id    { font-weight: 500; color: #1e293b; font-size: .95rem; }
 .btx-files-row__date  { color: #64748b; font-size: .9rem; }
 .btx-files-row__count { color: #64748b; font-size: .9rem; font-variant-numeric: tabular-nums; }
 .btx-files-row__status { text-align: right; }
+
+.btx-files-row--processing {
+    background: #fffdf7;
+    border-left: 3px solid #d97706;
+}
+.btx-files-row--processing:hover {
+    background: #fefce8;
+}
+.btx-files-row--paused {
+    background: #fff;
+    border-left-color: #94a3b8;
+}
+.btx-files-row--paused:hover {
+    background: #f8fafc;
+}
+.btx-row-progress {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-top: 2px;
+}
+.btx-row-progress__footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+.btx-row-progress__note {
+    font-size: .78rem;
+    color: #64748b;
+    line-height: 1.4;
+}
 
 /* ── Badges ───────────────────────────────────────────────────── */
 .btx-badge {
@@ -96,6 +127,7 @@ a[href*="action=index"][href*="model=download"],
 }
 .btx-badge--fulfilled  { background: #dcfce7; color: #166534; }
 .btx-badge--processing { background: #fef3c7; color: #92400e; }
+.btx-badge--paused     { background: #f1f5f9; color: #475569; }
 
 /* ── Spinner & Processing Banner ──────────────────────────────── */
 .btx-spinner {
@@ -118,19 +150,16 @@ a[href*="action=index"][href*="model=download"],
 @keyframes btx-spin { to { transform: rotate(360deg); } }
 
 .btx-processing-banner {
-    background: #fffbeb;
-    border: 1px solid #fde68a;
+    background: #fff;
+    border: 1px solid #e2e8f0;
     border-radius: 6px;
-    padding: 14px 16px;
-    margin: 0 0 16px;
+    padding: 16px 18px;
+    margin: 0;
     transition: background-color .2s ease, border-color .2s ease;
 }
 .btx-processing-banner--paused {
     background: #f8fafc;
     border-color: #cbd5e1;
-}
-.btx-detail__body .btx-processing-banner {
-    margin: 0;
 }
 .btx-processing-banner__top {
     display: flex;
@@ -167,57 +196,44 @@ a[href*="action=index"][href*="model=download"],
 .btx-processing-banner__title {
     font-weight: 600;
     font-size: .95rem;
-    color: #92400e;
-    margin: 0 0 4px;
-}
-.btx-processing-banner--paused .btx-processing-banner__title {
     color: #1e293b;
+    margin: 0 0 3px;
 }
 .btx-processing-banner__sub {
-    font-size: .85rem;
-    color: #b45309;
+    font-size: .84rem;
+    color: #64748b;
     line-height: 1.45;
 }
-.btx-processing-banner--paused .btx-processing-banner__sub {
-    color: #475569;
-}
 .btx-processing-banner__meta {
-    font-size: .8rem;
-    font-weight: 600;
-    color: #92400e;
-    background: rgba(254, 243, 199, 0.85);
-    border: 1px solid #fde68a;
-    border-radius: 9999px;
-    padding: 3px 10px;
+    font-size: .82rem;
+    font-weight: 500;
+    color: #64748b;
     white-space: nowrap;
     font-variant-numeric: tabular-nums;
-}
-.btx-processing-banner--paused .btx-processing-banner__meta {
-    color: #475569;
-    background: #e2e8f0;
-    border-color: #cbd5e1;
 }
 
 /* ── Progress Bar & 4-Step Stepper ────────────────────────────── */
 .btx-progress-track {
     width: 100%;
-    height: 6px;
-    background: rgba(217, 119, 6, 0.16);
+    height: 4px;
+    background: #f1f5f9;
     border-radius: 9999px;
     overflow: hidden;
     margin: 14px 0 12px;
 }
-.btx-processing-banner--paused .btx-progress-track {
-    background: #e2e8f0;
+.btx-row-progress .btx-progress-track {
+    margin: 0;
+    height: 3px;
 }
 .btx-progress-fill {
     height: 100%;
-    background: linear-gradient(90deg, #d97706, #f59e0b);
+    background: #d97706;
     border-radius: 9999px;
     transition: width 0.6s ease;
 }
-.btx-processing-banner--paused .btx-progress-fill {
-    background: #64748b;
+.btx-processing-banner--paused .btx-progress-fill,
+.btx-files-row--paused .btx-progress-fill {
+    background: #94a3b8;
 }
 
 .btx-stepper {
@@ -231,65 +247,43 @@ a[href*="action=index"][href*="model=download"],
 .btx-step {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 7px;
     font-size: .8rem;
-    color: #92400e;
-    opacity: 0.55;
-    transition: opacity .2s ease, color .2s ease;
+    color: #94a3b8;
+    transition: color .2s ease;
 }
 .btx-step--done {
-    opacity: 1;
-    color: #166534;
-}
-.btx-step--active {
-    opacity: 1;
-    color: #92400e;
-    font-weight: 600;
-}
-.btx-processing-banner--paused .btx-step {
     color: #475569;
 }
-.btx-processing-banner--paused .btx-step--done {
-    color: #166534;
-}
-.btx-processing-banner--paused .btx-step--active {
+.btx-step--active {
     color: #1e293b;
+    font-weight: 600;
 }
 .btx-step__dot {
-    width: 20px;
-    height: 20px;
+    width: 18px;
+    height: 18px;
     border-radius: 50%;
     flex-shrink: 0;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    font-size: .7rem;
+    font-size: .68rem;
     font-weight: 700;
-    border: 1.5px solid #d97706;
-    color: #92400e;
-    background: #fff;
+    border: none;
+    color: #94a3b8;
+    background: #f1f5f9;
 }
 .btx-step--done .btx-step__dot {
-    background: #16a34a;
-    border-color: #16a34a;
-    color: #fff;
+    background: #dcfce7;
+    color: #15803d;
 }
 .btx-step--active .btx-step__dot {
     background: #d97706;
-    border-color: #d97706;
     color: #fff;
-    box-shadow: 0 0 0 3px rgba(217, 119, 6, 0.22);
-    animation: btx-pulse 1.8s ease-in-out infinite;
 }
 .btx-processing-banner--paused .btx-step--active .btx-step__dot {
-    background: #475569;
-    border-color: #475569;
-    box-shadow: none;
-    animation: none;
-}
-@keyframes btx-pulse {
-    0%, 100% { box-shadow: 0 0 0 2px rgba(217, 119, 6, 0.18); }
-    50%      { box-shadow: 0 0 0 5px rgba(217, 119, 6, 0.06); }
+    background: #64748b;
+    color: #fff;
 }
 .btx-step__label {
     line-height: 1.25;
@@ -315,6 +309,13 @@ a[href*="action=index"][href*="model=download"],
     font-weight: 600;
     cursor: pointer;
     transition: background .15s, opacity .15s;
+}
+.btx-processing-banner__refresh--inline {
+    padding: 4px 10px;
+    font-size: .78rem;
+}
+.btx-processing-banner__refresh[hidden] {
+    display: none;
 }
 .btx-processing-banner__refresh:hover {
     background: #162d4a;
@@ -788,8 +789,38 @@ body.btx-gallery-lock {
         padding: 14px 16px;
     }
     .btx-files-row__status { text-align: left; }
-    .btx-processing-banner__meta { margin-left: 34px; }
-    .btx-stepper { grid-template-columns: 1fr; gap: 6px; }
+    .btx-files-row--processing {
+        grid-template-columns: 1fr auto;
+        gap: 6px 10px;
+        padding: 14px;
+    }
+    .btx-files-row--processing .btx-files-row__id {
+        grid-column: 1;
+        grid-row: 1;
+        overflow-wrap: anywhere;
+    }
+    .btx-files-row--processing .btx-files-row__status {
+        grid-column: 2;
+        grid-row: 1;
+        text-align: right;
+    }
+    .btx-files-row--processing .btx-files-row__date {
+        grid-column: 1;
+        grid-row: 2;
+        font-size: .84rem;
+    }
+    .btx-files-row--processing .btx-files-row__count {
+        grid-column: 2;
+        grid-row: 2;
+        text-align: right;
+        font-size: .82rem;
+    }
+    .btx-row-progress {
+        grid-column: 1 / -1;
+        grid-row: 3;
+        margin-top: 4px;
+    }
+    .btx-stepper { grid-template-columns: 1fr; gap: 8px; }
     .btx-detail__body { padding: 12px; }
     .btx-detail__subtitle { display: none; }
     .btx-img-grid--count-2,
@@ -824,9 +855,6 @@ body.btx-gallery-lock {
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .btx-step--active .btx-step__dot {
-        animation: none;
-    }
     .btx-progress-fill {
         transition: none;
     }
