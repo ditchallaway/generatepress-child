@@ -19,6 +19,7 @@ function brokertricks_readyplat_templates() {
         'readyplat-home.php',
         'basic-bundle.php',
         'full-bundle.php',
+        'pricing.php',
     );
 }
 

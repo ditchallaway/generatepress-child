@@ -154,6 +154,9 @@ add_filter( 'pre_get_document_title', function ( $title ) {
     if ( is_page_template( 'full-bundle.php' ) ) {
         return 'Full Listing Image Pack (Full 360° Coverage) — $99 | ReadyPlat';
     }
+    if ( is_page_template( 'pricing.php' ) ) {
+        return 'Pricing — Partial & Full Listing Image Packs | ReadyPlat';
+    }
 
     return $title;
 }, 5 );

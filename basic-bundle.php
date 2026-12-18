@@ -16,6 +16,7 @@ $asset_base            = trailingslashit( get_stylesheet_directory_uri() . '/ass
 $home_page_url         = brokertricks_get_template_page_url( 'readyplat-home.php', '/' );
 $basic_bundle_url      = brokertricks_get_template_page_url( 'basic-bundle.php', '/basic-bundle/' );
 $full_bundle_url       = brokertricks_get_template_page_url( 'full-bundle.php', '/full-bundle/' );
+$dashboard_url         = home_url( '/dash' );
 $overview_checkout_url = 'https://brokertricks.com/map/?cf6ro4a2lm=c88d107b-bce8-4a78-a98d-d4cd62e671b2&cfd3r3gjpt=3cac6d12-f07a-4637-97eb-4ffee4731a28';
 ?>
 <!DOCTYPE html>
@@ -63,6 +64,11 @@ $overview_checkout_url = 'https://brokertricks.com/map/?cf6ro4a2lm=c88d107b-bce8
       </nav>
 
       <div class="topbar__cta">
+        <?php if ( ! is_user_logged_in() ) : ?>
+          <a href="<?php echo esc_url( $dashboard_url ); ?>" class="btn btn--topbar-login btn--sm">Log in</a>
+        <?php else : ?>
+          <a href="<?php echo esc_url( $dashboard_url ); ?>" class="btn btn--topbar-login btn--sm">Dashboard</a>
+        <?php endif; ?>
         <a href="<?php echo esc_url( $overview_checkout_url ); ?>"
           class="btn btn--gold btn--sm">Order<span class="hide-sm"> Partial Listing ($49)</span> <span aria-hidden="true">→</span></a>
       </div>
